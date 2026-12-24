@@ -157,10 +157,7 @@ hostname -I
 your Ubuntu username and the Pi’s LAN address from <code>hostname -I</code>.</p>
 </details><h3>1. On the Pi</h3><pre tabindex="0"><code class="language-bash">sudo apt update
 sudo apt install -y ca-certificates curl ffmpeg python3-venv rsync
-mkdir -p ~/securitycamera
-</code></pre><h3>2. On your computer</h3><p>From the repository root, build the viewer and copy the deployment files. Replace the SSH destination with your Pi’s username and hostname.</p><pre tabindex="0"><code class="language-bash">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)
-PI=user@raspberrypi.local
-rsync -avR camera.ini launch.py backend/app.py backend/requirements.txt deploy/ frontend/dist/ docs/index.html &quot;$PI:securitycamera/&quot;
+</code></pre><h3>2. On your computer</h3><p>From the repository root, run the transfer script with your Pi’s SSH username and IP address. If you enter only the IP address, the script uses <code>ubuntu</code>. Your computer needs Node.js with npm, rsync and an SSH client.</p><pre tabindex="0"><code class="language-bash">./deploy/transfer.sh ubuntu@192.168.1.50
 </code></pre><h3>3. Back on the Pi</h3><pre tabindex="0"><code class="language-bash">cd ~/securitycamera
 sudo bash deploy/install.sh
 curl -fsS http://127.0.0.1:8080/api/v1/status

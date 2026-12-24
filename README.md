@@ -12,6 +12,12 @@ repository root. Open http://127.0.0.1:8080/ to see the moving test pattern.
 Press Ctrl+C to stop the stack. Edit [camera.ini](camera.ini) for local settings
 and validate it with `./launch.py --check`.
 
+## Deploy on Raspberry Pi
+
+Run `./deploy/transfer.sh user@192.168.1.50` to build the web viewer and copy the
+deployment files to `~/securitycamera/` on the Pi. Follow the
+[Pi setup guide](docs/index.html#install) to install and start the services.
+
 ## Android app
 
 Run `./mobile/build-apk.sh` with Docker running. Gradle and the Android SDK compile
