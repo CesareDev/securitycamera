@@ -1,0 +1,19 @@
+[Unit]
+Description=Security camera MediaMTX
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=securitycamera
+WorkingDirectory=/opt/securitycamera
+ReadWritePaths=/opt/securitycamera/log
+ExecStart=/opt/securitycamera/venv/bin/python /opt/securitycamera/bin/launch.py --config /opt/securitycamera/config/camera.ini --service media
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

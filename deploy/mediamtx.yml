@@ -1,0 +1,19 @@
+# Leave room for tunnel headers on the remote path.
+udpMaxPayloadSize: 1150
+# Only the API and publisher on this host should reach signalling and RTSP.
+api: true
+apiAddress: 127.0.0.1:9997
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+rtmp: false
+hls: false
+srt: false
+moq: false
+webrtcAddress: 127.0.0.1:8889
+# Remote mode overrides these two values with the Pi's Tailscale IPv4.
+webrtcLocalUDPAddress: 127.0.0.1:8189
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: [127.0.0.1]
+paths:
+  camera:
+    overridePublisher: false

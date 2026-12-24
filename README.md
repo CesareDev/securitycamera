@@ -1,2 +1,40 @@
 # securitycamera
-Home security camera usign Raspberry PI and the camera module.
+
+Private Raspberry Pi camera with browser and [Android viewers](mobile/).
+The [setup guide](docs/index.html) works offline and covers the
+[video pipeline](docs/index.html#architecture), Pi deployment, Android setup,
+Tailscale access, and troubleshooting.
+
+## Start locally
+
+After the [one-time setup](docs/index.html#test), run `./launch.py` from the
+repository root. Open http://127.0.0.1:8080/ to see the moving test pattern.
+Press Ctrl+C to stop the stack. Edit [camera.ini](camera.ini) for local settings
+and validate it with `./launch.py --check`.
+
+## Android app
+
+Follow the [Expo APK guide](docs/index.html#android) to build and install the app.
+Connect Tailscale, enter the camera’s HTTPS address, and choose **Save and connect**.
+The app remembers the address until you change it in Settings or clear the app’s data.
+
+## Design system
+
+Open [the standalone preview](design-system/preview.html) in a browser to explore
+both themes offline. The [visual guidelines](design-system/MASTER.md) and
+[design tokens](design-system/tokens.json) apply to web and mobile.
+
+### Optional Codex setup
+
+The repository ignores `.agents/`, so a fresh clone omits
+[UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
+To install it for this project, open the repository in Codex and send this prompt:
+
+```text
+Use $skill-installer to install .claude/skills/ui-ux-pro-max from
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill into this
+repository's .agents/skills/ directory.
+```
+
+On the next turn, invoke `$ui-ux-pro-max` for additional design guidance.
+The design system works independently of the skill.

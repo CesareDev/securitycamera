@@ -1,0 +1,28 @@
+# Expo Build archives from the repository root. Ship only mobile build inputs.
+/*
+!/mobile/
+!/design-system/
+/design-system/*
+!/design-system/tokens.json
+/mobile/*
+!/mobile/app.json
+!/mobile/eas.json
+!/mobile/index.ts
+!/mobile/metro.config.cjs
+!/mobile/package.json
+!/mobile/package-lock.json
+!/mobile/tsconfig.json
+!/mobile/src/
+!/mobile/test/
+!/mobile/assets/
+!/mobile/modules/
+/mobile/modules/**/build/
+/mobile/modules/**/.gradle/
+
+# Exclude local files even inside included source directories.
+.env*
+*.jks
+*.keystore
+*.apk
+*.aab
+credentials.json

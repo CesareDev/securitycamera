@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live view · Security camera demo</title>
+<link rel="stylesheet" href="view.css">
+<body>
+<!-- Inline Lucide symbols work even when opened directly from disk. -->
+<svg style="display:none" aria-hidden="true">
+<symbol id="cctv" viewBox="0 0 24 24">
+  <path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97" />
+  <path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z" />
+  <path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15" />
+  <path d="M2 21v-4" />
+  <path d="M7 9h.01" />
+</symbol>
+<symbol id="sun" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</symbol>
+<symbol id="moon" viewBox="0 0 24 24">
+  <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+</symbol>
+<symbol id="wifi" viewBox="0 0 24 24">
+  <path d="M12 20h.01" />
+  <path d="M2 8.82a15 15 0 0 1 20 0" />
+  <path d="M5 12.859a10 10 0 0 1 14 0" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+</symbol>
+<symbol id="wifi-off" viewBox="0 0 24 24">
+  <path d="M12 20h.01" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+  <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+  <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+  <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+  <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+  <path d="m2 2 20 20" />
+</symbol>
+<symbol id="camera" viewBox="0 0 24 24">
+  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+  <circle cx="12" cy="13" r="3" />
+</symbol>
+<symbol id="maximize" viewBox="0 0 24 24">
+  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+</symbol>
+<symbol id="minimize" viewBox="0 0 24 24">
+  <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+  <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+  <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+  <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+</symbol>
+</svg>
+<header>
+  <strong><svg aria-hidden="true"><use href="#cctv"/></svg>Security camera</strong>
+  <button id="theme" aria-label="Switch to light theme"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+</header>
+<main>
+  <div class="title">
+    <div><small>LIVE VIEW / CAM 01</small><h1>Front entrance</h1></div>
+    <strong id="status" role="status"><svg aria-hidden="true"><use href="#wifi"/></svg><span>Online</span></strong>
+  </div>
+  <!-- This local still will eventually be replaced by a WebRTC video element. -->
+  <section id="viewer" aria-label="Simulated camera">
+    <img src="sample.jpg" alt="Sample view of a house and pool">
+    <small class="tag">DEMO · PHOTO</small>
+    <div id="lost" hidden>
+      <strong>Camera offline</strong>
+      <small></small>
+      <button id="retry">Reconnect</button>
+    </div>
+    <button id="expand" aria-label="Expand viewer" aria-pressed="false">
+      <svg aria-hidden="true"><use href="#maximize"/></svg>
+    </button>
+  </section>
+  <div class="toolbar">
+    <span>Not recording</span>
+    <a href="sample.jpg" download="front-entrance-demo.jpg"><svg aria-hidden="true"><use href="#camera"/></svg>Save snapshot</a>
+  </div>
+  <details>
+    <summary>Demo settings</summary>
+    <label><input type="checkbox" id="disconnect">Simulate connection loss</label>
+    <p>This preview uses a local photo. No camera or network connection is active.</p>
+  </details>
+</main>
+<script>
+const find = selector => document.querySelector(selector);
+const theme = find('#theme');
+theme.onclick = () => {
+  const light = document.documentElement.classList.toggle('light');
+  theme.querySelector('use').setAttribute('href', light ? '#moon' : '#sun');
+  theme.ariaLabel = light ? 'Switch to dark theme' : 'Switch to light theme';
+};
+
+// Expand within the page so the controls also work in mobile browsers.
+const viewer = find('#viewer');
+const expand = find('#expand');
+function resizeViewer(full) {
+  viewer.classList.toggle('expanded', full);
+  for (const selector of ['header', '.title', '.toolbar', 'details']) {
+    find(selector).inert = full;
+  }
+  expand.setAttribute('aria-pressed', String(full));
+  expand.ariaLabel = full ? 'Restore viewer' : 'Expand viewer';
+  expand.querySelector('use').setAttribute('href', full ? '#minimize' : '#maximize');
+  expand.focus();
+}
+expand.onclick = () => resizeViewer(!viewer.classList.contains('expanded'));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && viewer.classList.contains('expanded')) resizeViewer(false);
+});
+
+// Hide stale imagery and the snapshot action together on connection loss.
+const disconnect = find('#disconnect');
+function showConnection(offline) {
+  disconnect.checked = offline;
+  find('#status span').textContent = offline ? 'Offline' : 'Online';
+  find('#status use').setAttribute('href', offline ? '#wifi-off' : '#wifi');
+  find('#status').classList.toggle('offline', offline);
+  find('img').hidden = find('a').hidden = offline;
+  find('#lost').hidden = !offline;
+  if (offline) find('#lost small').textContent = 'Last seen ' + new Date().toLocaleTimeString();
+}
+disconnect.onchange = () => showConnection(disconnect.checked);
+find('#retry').onclick = () => {
+  showConnection(false);
+  expand.focus();
+};
+showConnection(false);
+</script>
+</body>
+</html>

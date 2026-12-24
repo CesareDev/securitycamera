@@ -1,0 +1,9 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+android {
+  namespace "home.camera.snapshot"
+  sourceSets.main.assets.srcDir rootProject.file("../assets/notices")
+}

@@ -1,0 +1,93 @@
+@font-face {
+  font-family: "Cascadia Code";
+  src: url('../../design-system/live-view/cascadia.woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+body { margin: 0 }
+.page {
+  background: var(--canvas);
+  color: var(--text);
+  min-height: 100dvh;
+  padding: 0 clamp(16px, 4vw, 32px) 3rem;
+  font: 1rem/1.5 "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+  overflow-wrap: anywhere;
+}
+header, main { max-width: 1088px; margin: auto }
+header, .title, .toolbar, strong, button, .toolbar a, label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+header, .title, .toolbar { justify-content: space-between }
+header, .toolbar { padding: 1rem 0; border-bottom: 1px solid var(--divider) }
+.title { margin: 2rem 0 1.5rem }
+h1 { margin: .25rem 0 0; font-size: clamp(1.25rem, 9vw, 2rem); line-height: 1.25; font-weight: 600 }
+small { font-size: .75rem; color: var(--muted) }
+.online { color: var(--online) }
+.offline { color: var(--offline) }
+svg { flex: none; width: 20px; height: 20px }
+strong[role=status] svg { width: 16px; height: 16px }
+button { font: inherit; background: var(--surface); color: inherit; border: 1px solid var(--outline) }
+button:hover { background: var(--hover) }
+strong, button, .toolbar { font-size: .875rem; line-height: 1.43 }
+strong, button, .toolbar a { font-weight: 600 }
+button, a, summary, label { cursor: pointer; min-height: 48px }
+button, .toolbar a {
+  min-width: 48px;
+  max-width: 100%;
+  justify-content: center;
+  padding: .5rem .75rem;
+  border-radius: 4px;
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+.viewer {
+  position: relative;
+  background: var(--surface);
+  border-radius: 6px;
+  overflow: hidden;
+}
+img { display: block; width: 100%; aspect-ratio: 1280/849 }
+.viewer button[aria-label], .tag {
+  position: absolute;
+  background: #101011;
+  color: #f4f4f5;
+  outline-color: white;
+}
+.tag { top: 12px; left: 12px; padding: 4px 8px; border-radius: 4px }
+.viewer button[aria-label] { bottom: 12px; right: 12px }
+.viewer button[aria-label]:hover { background: #28282b }
+dialog {
+  width: 100%; height: 100dvh;
+  max-width: none; max-height: none;
+  padding: 0; border: none; background: #101011;
+}
+dialog img { height: 100%; object-fit: contain }
+body:has(dialog[open]) { overflow: hidden }
+.lost { display: grid; justify-items: center; gap: 1rem; padding: 4rem 1rem }
+.toolbar, p { color: var(--muted) }
+.toolbar a { background: var(--action); color: var(--onAction); text-decoration: none }
+.toolbar a:hover { text-decoration: underline }
+details { margin-top: .5rem }
+summary, label, details a { padding: .75rem 0 }
+details a { display: inline-block; color: inherit }
+input { width: 20px; height: 20px; accent-color: var(--action) }
+@media (max-width: 767px) {
+  .title { margin: 1.5rem 0 1rem }
+}
+video:not([hidden]) { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain }
+.toolbar button { background: var(--action); color: var(--onAction); font-weight: 600 }
+.toolbar button:hover { text-decoration: underline }
+/* Keep autoplay eligible while waiting for the first decoded frame. */
+video:not([hidden]) + .lost {
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  background: var(--surface);
+  padding: 1rem;
+}

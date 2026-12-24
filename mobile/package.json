@@ -1,0 +1,34 @@
+{
+  "name": "security-camera-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "expo": "~56.0.24",
+    "expo-build-properties": "~56.0.27",
+    "expo-dev-client": "~56.0.28",
+    "expo-font": "~56.0.7",
+    "expo-secure-store": "~56.0.4",
+    "lucide-react-native": "1.96.0",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "react-native-webrtc": "155.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "~19.2",
+    "typescript": "~6.0.3"
+  },
+  "type": "module"
+}
