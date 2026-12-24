@@ -1,4 +1,5 @@
-import { registerRootComponent } from 'expo'
+import 'react-native-url-polyfill/auto'
+import { AppRegistry } from 'react-native'
 import App from './src/App'
 
-registerRootComponent(App)
+AppRegistry.registerComponent('SecurityCamera', () => App)

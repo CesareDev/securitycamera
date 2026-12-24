@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { StatusBar, StyleSheet, ToastAndroid, useWindowDimensions, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context'
-import * as SecureStore from 'expo-secure-store'
+import { cameraDevice } from './android'
 import { Cctv, Moon, Sun } from 'lucide-react-native'
 import tokens from '../../design-system/tokens.json'
 import { cameraPreferences } from './preferences'
@@ -9,7 +9,7 @@ import { Settings } from './Settings'
 import { Button, icon, Label, layout, Palette, sm, type Theme } from './theme'
 import { Viewer } from './Viewer'
 
-const preferences = cameraPreferences(SecureStore)
+const preferences = cameraPreferences(cameraDevice)
 
 export default function App() {
   const [base, setBase] = useState<string | null>(null)

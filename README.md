@@ -14,7 +14,9 @@ and validate it with `./launch.py --check`.
 
 ## Android app
 
-Follow the [Expo APK guide](docs/index.html#android) to build and install the app.
+Run `./mobile/build-apk.sh` with Docker running. Gradle and the Android SDK compile
+the React Native app inside the container. Install `mobile/dist/security-camera.apk`
+on your phone. See the [Android setup guide](docs/index.html#android).
 Connect Tailscale, enter the camera’s HTTPS address, and choose **Save and connect**.
 The app remembers the address until you change it in Settings or clear the app’s data.
 

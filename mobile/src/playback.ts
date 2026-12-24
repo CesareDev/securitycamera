@@ -1,4 +1,4 @@
-import { fetch } from 'expo/fetch'
+import { fetchCamera } from './android'
 import { MediaStream, RTCPeerConnection } from 'react-native-webrtc'
 import { CameraServer } from './server'
 
@@ -8,7 +8,7 @@ export type PlaybackState =
   | { kind: 'offline'; lastSeen?: Date }
 
 export function cameraServer(base: string) {
-  return new CameraServer(base, (url, init) => fetch(url, init))
+  return new CameraServer(base, fetchCamera)
 }
 
 function gatherCandidates(peer: RTCPeerConnection, signal: AbortSignal) {

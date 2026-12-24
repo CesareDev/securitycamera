@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { AppState, BackHandler, findNodeHandle, ScrollView, StyleSheet, ToastAndroid, View } from 'react-native'
 import { Camera, Maximize, Minimize, Wifi, WifiOff } from 'lucide-react-native'
 import { RTCView } from 'react-native-webrtc'
-import { snapshotSaver } from '../modules/snapshot-saver'
+import { snapshotSaver } from './android'
 import { watchCamera, type PlaybackState } from './playback'
 import { Button, icon, inset, Label, md, Palette, radius, sm } from './theme'
 

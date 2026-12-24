@@ -16,7 +16,11 @@ export function sessionUrl(base: string, location: string | null) {
   return base + location
 }
 
-type CameraFetch = (url: string, init?: RequestInit) => Promise<Response>
+type CameraResponse = Pick<Response, 'status' | 'ok' | 'json' | 'text'> & {
+  headers: Pick<Headers, 'get'>
+}
+
+export type CameraFetch = (url: string, init?: RequestInit) => Promise<CameraResponse>
 
 export class CameraServer {
   private readonly base: string
@@ -30,7 +34,7 @@ export class CameraServer {
   private async request<T>(
     url: string,
     init: RequestInit,
-    read: (response: Response) => Promise<T>,
+    read: (response: CameraResponse) => Promise<T>,
     signal?: AbortSignal,
   ): Promise<T> {
     const controller = new AbortController()

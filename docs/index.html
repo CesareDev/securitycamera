@@ -184,19 +184,14 @@ This permits writes to the selected directory while the service’s configuratio
 sudo systemctl restart securitycamera-{media,publisher,web}
 </code></pre><p>The first command validates the configuration. The second restarts the services and interrupts current viewers.</p><a class="back" href="#top">Back to top</a></section><section id="android">
 <h2>Install the Android app</h2>
-<p id="phone">The app runs on Android 10 and later. Build a preview APK with Expo Build, then open its install link on your phone. The preview runs on its own and connects to your camera when Tailscale is active.</p>
-<h3>Build a preview APK</h3>
-<p>On your computer, use Node.js 22.13 or later and an <a href="https://expo.dev/signup">Expo account</a>. Run these commands from the repository root.</p>
-<pre tabindex="0"><code class="language-bash">cd mobile
-npm ci
-npm test
-npm run typecheck
-npx eas-cli@latest login
-npx eas-cli@latest init
-npx eas-cli@latest build --platform android --profile preview
+<p id="phone">The app runs on Android 10 and later. Docker builds the app from the Android Gradle project in <code>mobile/android/</code> and produces a standalone APK.</p>
+<h3>Build and install the APK</h3>
+<p>Install and start <a href="https://docs.docker.com/get-docker/">Docker with BuildKit</a>. Run this from the repository root in Bash:</p>
+<pre tabindex="0"><code class="language-bash">./mobile/build-apk.sh
 </code></pre>
-<p>Run <code>init</code> once to link this copy of the app to your Expo project. Let EAS generate an Android keystore for a fresh installation. Use the same keystore for future APK updates so Android keeps the app’s saved settings. If Android rejects an update to an older debug APK because the signing keys differ, uninstall that APK first. Uninstalling clears its saved settings. When switching from the old Android app, enter the URL once in the Expo app.</p>
-<p>Open the build link on the phone and install the APK. For USB installation of a downloaded APK, run <code>adb install -r security-camera.apk</code> with the phone connected and USB debugging enabled. You can require Expo sign-in for internal build links in the Expo project settings.</p>
+<p>The first build downloads the Android SDK, Gradle and dependency packages. Gradle compiles the app and bundles React Native on your computer. Docker then writes the signed APK to <code>mobile/dist/security-camera.apk</code>. The builder uses a Linux x86-64 image. On an ARM computer, enable x86-64 emulation in Docker.</p>
+<p>Copy the APK to your phone and open it to install. If Android prompts, allow APK installation for the app you used to open the file. With USB debugging and <code>adb</code> set up, you can also run <code>adb install -r mobile/dist/security-camera.apk</code>.</p>
+<p>Keep <code>mobile/.signing/</code> private and back it up. It holds the signing identity needed to install future updates over this app and keep its settings. If an APK signed with a different key is already installed, Android requires you to uninstall it before installing this one. Uninstalling clears the saved address.</p>
 <h3>Connect once</h3>
 <ol>
 <li>Turn on Tailscale and follow <a href="#remote">private access setup</a> for your camera host.</li>
@@ -204,15 +199,10 @@ npx eas-cli@latest build --platform android --profile preview
 <li>Tap <strong>Test connection</strong> to check that the host responds and has a video source.</li>
 <li>Tap <strong>Save and connect</strong>. Verify moving frames and save a snapshot to <code>Pictures/SecurityCamera</code>.</li>
 </ol>
-<p>The app stores the address on your phone. It reconnects when opened or brought to the foreground. To change the address, open <strong>Settings</strong> and save the new one. The camera address is never needed for the cloud build.</p>
+<p>The app stores the address on your phone. It reconnects when opened or brought to the foreground. To change the address, open <strong>Settings</strong> and save the new one. If you are updating from the earlier mobile app, enter the address once after installing this version.</p>
 <details id="android-cli">
-<summary>Develop and test changes on a phone</summary>
-<p>From <code>mobile/</code>, build the development APK once, install it, and start the development server. Keep the phone and development computer on the same LAN.</p>
-<pre tabindex="0"><code class="language-bash">npx eas-cli@latest build --platform android --profile development
-npm start
-</code></pre>
-<p>Scan the QR code with the development build. Rebuild the development APK when native dependencies or app configuration change. To build locally with Android Studio and its SDK installed, run <code>npm run android</code> from <code>mobile/</code>.</p>
-<p>Use the simulator feed before switching to the physical camera. Check that the saved URL survives an app restart, the feed stops in the background, and <strong>Reconnect</strong> recovers after restarting the publisher.</p>
+<summary>Test an update on a phone</summary>
+<p>Run <code>./mobile/build-apk.sh</code> again and install the new APK over the previous Docker-built copy. Use the simulator feed before switching to the physical camera. Check that the saved URL survives an app restart, the feed stops in the background, and <strong>Reconnect</strong> recovers after restarting the publisher.</p>
 </details>
 <a class="back" href="#top">Back to top</a>
 </section><section id="remote"><h2>Watch away from home with Tailscale</h2><p>Both devices must belong to the same tailnet. Access to the camera uses the tailnet policy. Configure this with the simulator first.</p>
