@@ -62,7 +62,7 @@ summary{cursor:pointer;padding:12px 0;min-height:48px}figure{margin:16px 0}figca
 <body id="top">
 <header><h1>Security camera</h1><button id="theme">Light theme</button></header>
 <div class="layout">
-<nav aria-label="Setup guide"><a href="#architecture">How the Pi runs the camera</a><a href="#test">Local test environment</a><a href="#install">Deploy on Raspberry Pi</a><a href="#android">Install the Android app</a><a href="#remote">Watch away from home with Tailscale</a><a href="#operations">Camera and maintenance</a></nav><main><section id="architecture"><h2>How the Pi runs the camera</h2><p>Ubuntu starts three systemd services at boot. Each runs the launcher as the <code>securitycamera</code> user and reads the same INI. The publisher supplies one video feed that MediaMTX can distribute to several viewers.</p>
+<nav aria-label="Setup guide"><a href="#architecture">How the Pi runs the camera</a><a href="#test">Local test environment</a><a href="#install">Deploy on Raspberry Pi</a><a href="#android">Install the Android app</a><a href="#remote">Watch away from home with Tailscale</a><a href="#operations">Camera and maintenance</a></nav><main><section id="architecture"><h2>How the Pi runs the camera</h2><p>Ubuntu starts <code>securitycamera.service</code> at boot. It runs the launcher as the <code>securitycamera</code> user. The launcher reads the INI and supervises the three processes below. The publisher supplies one video feed that MediaMTX can distribute to several viewers.</p>
 <figure><figcaption>Component diagram · arrows show the direction of each request or stream</figcaption><pre tabindex="0"><code>RASPBERRY PI 4
   Camera Module or test pattern
       │
@@ -80,16 +80,16 @@ summary{cursor:pointer;padding:12px 0;min-height:48px}figure{margin:16px 0}figca
       ├── serves React files to the browser
       ├── reads stream status from MediaMTX :9997
       └── negotiates WebRTC with MediaMTX :8889</code></pre></figure>
-<ul><li><strong>Publisher</strong> (<code>securitycamera-publisher</code>) runs FFmpeg to generate the simulator. In camera mode, rpicam-vid encodes the sensor feed and FFmpeg forwards it.</li>
-<li><strong>MediaMTX</strong> (<code>securitycamera-media</code>) accepts the publisher and sends live frames directly to the viewer.</li>
-<li><strong>FastAPI</strong> (<code>securitycamera-web</code>) reports camera status, handles playback requests and serves the React build. React runs in the browser. The native Android app uses the same API.</li>
+<ul><li><strong>Publisher</strong> runs FFmpeg to generate the simulator. In camera mode, rpicam-vid encodes the sensor feed and FFmpeg forwards it.</li>
+<li><strong>MediaMTX</strong> accepts the publisher and sends live frames directly to the viewer.</li>
+<li><strong>FastAPI</strong> reports camera status, handles playback requests and serves the React build. React runs in the browser. The native Android app uses the same API.</li>
 <li><strong>Tailscale</strong> connects the viewing device and the Pi privately. Serve forwards HTTPS requests to FastAPI. WebRTC uses its own UDP connection over the tailnet.</li></ul>
 <h3>Installed paths</h3><pre tabindex="0"><code>/opt/securitycamera/
   bin/           launch.py, mediamtx, publish.sh and backend/app.py
-  config/        camera.ini and mediamtx.yml
+  config/        camera.ini, camera.example.ini and mediamtx.yml
   frontend/dist/ built React viewer
   venv/          Python runtime and packages
-  log/           optional rotating service logs</code></pre><p>Ubuntu loads the three <code>securitycamera-*.service</code> units from <code>/etc/systemd/system/</code>.</p><a class="back" href="#top">Back to top</a></section><section id="test"><h2>Local test environment</h2><p>On your Linux computer, open the repository root. Start with the simulator and default loopback settings in <code>camera.ini</code>.</p><details><summary>Install development tools on a fresh machine</summary><h4>Ubuntu 24.04 LTS</h4>
+  log/           optional rotating service logs</code></pre><p>Ubuntu loads <code>securitycamera.service</code> from <code>/etc/systemd/system/</code>. If a process exits unexpectedly, systemd restarts the stack.</p><a class="back" href="#top">Back to top</a></section><section id="test"><h2>Local test environment</h2><p>On your Linux computer, open the repository root. Start with the simulator and default loopback settings in <code>camera.ini</code>.</p><details><summary>Install development tools on a fresh machine</summary><h4>Ubuntu 24.04 LTS</h4>
 <pre tabindex="0"><code class="language-bash">sudo apt update
 sudo apt install git curl ca-certificates python3 python3-venv ffmpeg rsync openssh-client
 </code></pre>
@@ -161,25 +161,28 @@ sudo apt install -y ca-certificates curl ffmpeg python3-venv rsync
 </code></pre><h3>3. Back on the Pi</h3><pre tabindex="0"><code class="language-bash">cd ~/securitycamera
 sudo bash deploy/install.sh
 curl -fsS http://127.0.0.1:8080/api/v1/status
-</code></pre><p>The installer provisions the service account, verifies MediaMTX, installs the backend and enables the services at boot. Expect <code>{"source":"simulation","ready":true}</code> once the publisher is running.</p>
-<h3 id="configuration">Configuration</h3><p>Edit <code>/opt/securitycamera/config/camera.ini</code> on the Pi. The repository’s <code>camera.ini</code> lists the settings and defaults, including the simulator, frame rate and web port.</p><details><summary>File logging</summary><p>Set <code>log_to_file = true</code>
-in each service section that should write a log. The <code>[logging]</code> section
+</code></pre><p>The installer provisions the service account, verifies MediaMTX, installs the backend and enables <code>securitycamera.service</code> at boot. A fresh setup reports <code>{"source":"simulation","ready":true}</code>. Use the configured web port and source on an existing setup.</p>
+<h3 id="upgrade">Upgrade from the three previous units</h3>
+<p>Transfer the new build and rerun <code>sudo bash deploy/install.sh</code> from <code>~/securitycamera</code>. The installer preserves your configured source, IP, port and logging settings in <code>/opt/securitycamera/config/camera.ini</code>. It stops the old units during the switch and disables them after the new stream is ready. This interrupts viewing briefly. If startup fails, the installer restarts any previously active old units.</p>
+<p>If you added custom systemd overrides, apply the settings you still need to <code>securitycamera.service</code>. For an external log directory, create <code>/etc/systemd/system/securitycamera.service.d/</code> and put the logging override below in <code>override.conf</code> before upgrading.</p>
+<h3 id="configuration">Configuration</h3><p>Edit <code>/opt/securitycamera/config/camera.ini</code> on the Pi. The commented <code>/opt/securitycamera/config/camera.example.ini</code> explains each setting. Set <code>source = simulation</code> for the test pattern or <code>source = camera</code> for the physical camera under <code>[publisher]</code>. The launcher reads the selection at each start.</p><details><summary>File logging</summary><p>Set <code>log_to_file = true</code>
+in each component section that should write a log. The <code>[logging]</code> section
 sets the directory, size in MiB per file (<code>max_mib</code>), and number of
-rotated files to keep per service (<code>backups</code>). On the Pi, use
+rotated files to keep per component (<code>backups</code>). On the Pi, use
 a relative directory such as <code>log</code> or <code>log/front</code> to store logs
 under <code>/opt/securitycamera</code>. The launcher creates the directory when file
 logging is enabled.
-For an external log directory, provision it and allow each systemd unit to write there.
+For an external log directory, provision it and allow the systemd service to write there.
 For example, set <code>directory = /srv/camera-logs</code> and run:</p>
 <pre tabindex="0"><code class="language-bash">sudo install -d -o securitycamera -m 0750 /srv/camera-logs
-sudo systemctl edit securitycamera-media.service
+sudo systemctl edit securitycamera.service
 </code></pre>
 <p>In the override enter <code>[Service]</code> and, on the next line, <code>ReadWritePaths=/srv/camera-logs</code>.
-Repeat the edit for the publisher and web units. Restart the services as described below.
+Restart the service as described below.
 This permits writes to the selected directory while the service’s configuration and programs stay read-only.</p>
 </details><pre tabindex="0"><code class="language-bash">sudo -u securitycamera /opt/securitycamera/venv/bin/python /opt/securitycamera/bin/launch.py --check --config /opt/securitycamera/config/camera.ini
-sudo systemctl restart securitycamera-{media,publisher,web}
-</code></pre><p>The first command validates the configuration. The second restarts the services and interrupts current viewers.</p><a class="back" href="#top">Back to top</a></section><section id="android">
+sudo systemctl restart securitycamera.service
+</code></pre><p>The first command validates the configuration. The second restarts the service and interrupts current viewers.</p><a class="back" href="#top">Back to top</a></section><section id="android">
 <h2>Install the Android app</h2>
 <p id="phone">The app runs on Android 10 and later. Docker builds the app from the Android Gradle project in <code>mobile/android/</code> and produces a standalone APK.</p>
 <h3>Build and install the APK</h3>
@@ -217,7 +220,7 @@ sudo tailscale serve status</code></pre><p>Authenticate the Pi and note its Tail
   &quot;ip&quot;: [&quot;tcp:443&quot;, &quot;udp:8189&quot;]
 }
 </code></pre><h3>3. Publish the viewer privately</h3>
-<p>On the Pi, use <code>sudoedit /opt/securitycamera/config/camera.ini</code>. Set <code>media_ip</code> under <code>[media]</code> to the Pi’s Tailscale IPv4. This is the address MediaMTX listens on and advertises to viewers.</p><pre tabindex="0"><code class="language-bash">sudo systemctl restart securitycamera-media securitycamera-publisher
+<p>On the Pi, use <code>sudoedit /opt/securitycamera/config/camera.ini</code>. Set <code>media_ip</code> under <code>[media]</code> to the Pi’s Tailscale IPv4. This is the address MediaMTX listens on and advertises to viewers.</p><pre tabindex="0"><code class="language-bash">sudo systemctl restart securitycamera.service
 sudo tailscale serve --bg http://127.0.0.1:8080
 sudo tailscale serve status
 </code></pre><p>Serve forwards requests to the configured web port. Use the actual port if you changed 8080. Keep router port forwarding and Funnel disabled.</p>
@@ -225,10 +228,10 @@ sudo tailscale serve status
 sudo usermod -aG video securitycamera
 sudo -u securitycamera rpicam-vid --list-cameras
 sudo -u securitycamera rpicam-vid -n -t 3000 --codec h264 --profile baseline -o /dev/null
-</code></pre><p>When capture succeeds, change <code>[publisher] source</code> to <code>camera</code> in the installed INI. Restart the publisher and web service, then confirm moving footage. Restore <code>simulation</code> to switch back.</p><pre tabindex="0"><code class="language-bash">sudo systemctl restart securitycamera-publisher securitycamera-web
+</code></pre><p>When capture succeeds, change <code>[publisher] source</code> to <code>camera</code> in the installed INI. Restart <code>securitycamera.service</code>, then confirm moving footage. Restore <code>simulation</code> to switch back.</p><pre tabindex="0"><code class="language-bash">sudo systemctl restart securitycamera.service
 curl -fsS http://127.0.0.1:8080/api/v1/status
-</code></pre><h3 id="diagnostics">Troubleshooting</h3><pre tabindex="0"><code class="language-bash">systemctl status securitycamera-{media,publisher,web} --no-pager
-sudo journalctl -u 'securitycamera-*' -n 80 --no-pager
+</code></pre><h3 id="diagnostics">Troubleshooting</h3><pre tabindex="0"><code class="language-bash">systemctl status securitycamera.service --no-pager
+sudo journalctl -u securitycamera.service -n 80 --no-pager
 sudo ss -lntup | grep -E ':(8080|8554|8889|9997|8189)\b'
 curl -i http://127.0.0.1:8080/api/v1/status
 </code></pre><table>
@@ -241,7 +244,7 @@ curl -i http://127.0.0.1:8080/api/v1/status
 <tbody>
 <tr>
 <td>HTTP 503</td>
-<td>MediaMTX may be down. Check its journal and the configured Tailscale IP.</td>
+<td>MediaMTX may be down. Check the media entries in the journal and the configured Tailscale IP.</td>
 </tr>
 <tr>
 <td>ready is false</td>
@@ -260,8 +263,8 @@ curl -i http://127.0.0.1:8080/api/v1/status
 <td>Remove the explicit <code>?demo</code> query from the URL.</td>
 </tr>
 </tbody>
-</table><h3>Update or shut down</h3><p>Back up the installed INI. Repeat the build, copy and installation steps to update. To retire a dedicated camera endpoint, disable its HTTPS route and stop the services:</p><pre tabindex="0"><code>sudo tailscale serve --https=443 off
-sudo systemctl disable --now securitycamera-{web,publisher,media}</code></pre><a class="back" href="#top">Back to top</a></section></main></div>
+</table><h3>Update or shut down</h3><p>Back up the installed INI. Repeat the build, copy and installation steps to update. To retire a dedicated camera endpoint, disable its HTTPS route and stop the service.</p><pre tabindex="0"><code>sudo tailscale serve --https=443 off
+sudo systemctl disable --now securitycamera.service</code></pre><a class="back" href="#top">Back to top</a></section></main></div>
 <script>
 const button = document.querySelector('#theme');
 button.onclick = () => {

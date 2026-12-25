@@ -1,5 +1,5 @@
 [Unit]
-Description=Security camera MediaMTX
+Description=Security camera
 After=network-online.target tailscaled.service
 Wants=network-online.target
 
@@ -7,8 +7,9 @@ Wants=network-online.target
 User=securitycamera
 WorkingDirectory=/opt/securitycamera
 ReadWritePaths=/opt/securitycamera/log
-ExecStart=/opt/securitycamera/venv/bin/python /opt/securitycamera/bin/launch.py --config /opt/securitycamera/config/camera.ini --service media
-Restart=always
+ExecStart=/opt/securitycamera/venv/bin/python /opt/securitycamera/bin/launch.py --config /opt/securitycamera/config/camera.ini
+KillMode=mixed
+Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
 ProtectSystem=strict

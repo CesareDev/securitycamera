@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a prebuilt web client and private camera services on Ubuntu Server.
+# Install a prebuilt web client and private camera service on Ubuntu Server.
 set -euo pipefail
 umask 022
 cd "$(dirname "$0")/.."
@@ -16,6 +16,8 @@ esac
 # as plain data rather than executing shell code with elevated privileges.
 root=/opt/securitycamera
 config="$root/config/camera.ini"
+unit_dir=/etc/systemd/system
+unit=securitycamera.service
 install -d "$root/config" "$root/bin/backend"
 
 if [[ ! -e "$config" ]]; then
@@ -27,6 +29,7 @@ if [[ ! -e "$config" ]]; then
 fi
 python3 launch.py --check --config "$config"
 port=$(python3 -c 'from launch import configuration; from pathlib import Path; print(configuration(Path("/opt/securitycamera/config/camera.ini"))["web"].getint("port"))')
+install -m 644 camera.ini "$root/config/camera.example.ini"
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/media.tgz" "$tmp/mediamtx"; rmdir "$tmp"' EXIT
 version=v1.23.0
@@ -48,19 +51,45 @@ install -m 755 deploy/publish.sh "$root/bin/"
 install -m 644 deploy/mediamtx.yml "$root/config/"
 cp -R frontend/dist/. "$root/frontend/dist/"
 chmod -R a+rX "$root/frontend/dist"
-install -m 644 deploy/securitycamera-*.service /etc/systemd/system/
+install -m 644 "deploy/$unit" "$unit_dir/"
 runuser -u securitycamera -- "$root/venv/bin/python" "$root/bin/launch.py" --check --config "$config"
 systemctl daemon-reload
-units=(securitycamera-media.service securitycamera-publisher.service securitycamera-web.service)
-systemctl enable "${units[@]}"
-systemctl restart "${units[@]}"
-# Wait for the publisher to deliver its first video track.
-for attempt in {1..20}; do
-  if curl -fsS "http://127.0.0.1:$port/api/v1/status" 2>/dev/null | grep -q '"ready":true'; then
-    echo "Stream ready. See docs/index.html#remote for private HTTPS."
-    exit 0
+
+# The previous installer placed these units in /etc/systemd/system.
+# Keep their files and boot state available until the replacement is healthy.
+legacy_units=()
+legacy_active=()
+for old in securitycamera-{publisher,web,media}.service; do
+  if [[ -e "$unit_dir/$old" || -L "$unit_dir/$old" ]]; then
+    legacy_units+=("$old")
+    if systemctl is-active --quiet "$old"; then
+      legacy_active+=("$old")
+    fi
   fi
-  sleep 1
 done
-echo "Stream did not become ready. See docs/index.html#operations."
+if (( ${#legacy_units[@]} )); then
+  systemctl stop "${legacy_units[@]}"
+fi
+
+if systemctl restart "$unit"; then
+  # Wait for the publisher to deliver its first video track.
+  for attempt in {1..20}; do
+    if curl --max-time 2 -fsS "http://127.0.0.1:$port/api/v1/status" 2>/dev/null | grep -q '"ready":true'; then
+      systemctl enable "$unit"
+      if (( ${#legacy_units[@]} )); then
+        systemctl disable "${legacy_units[@]}"
+      fi
+      echo "Stream ready. See docs/index.html#remote for private HTTPS."
+      exit 0
+    fi
+    sleep 1
+  done
+fi
+
+echo "Stream did not become ready. Check journalctl -u $unit." >&2
+if (( ${#legacy_active[@]} )); then
+  systemctl stop "$unit"
+  systemctl start "${legacy_active[@]}"
+  echo "Restarted the previous camera units."
+fi
 exit 1

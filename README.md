@@ -16,7 +16,8 @@ and validate it with `./launch.py --check`.
 
 Run `./deploy/transfer.sh user@192.168.1.50` to build the web viewer and copy the
 deployment files to `~/securitycamera/` on the Pi. Follow the
-[Pi setup guide](docs/index.html#install) to install and start the services.
+[Pi setup guide](docs/index.html#install) to install or upgrade `securitycamera.service`. Set the source in the Pi’s
+`/opt/securitycamera/config/camera.ini` and restart the service to apply it.
 
 ## Android app
 

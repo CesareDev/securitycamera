@@ -43,7 +43,7 @@ rsync -aR -e ssh -- \
     camera.ini launch.py \
     backend/app.py backend/requirements.txt \
     deploy/install.sh deploy/mediamtx.yml deploy/prepare_config.py deploy/publish.sh \
-    deploy/securitycamera-*.service \
+    deploy/securitycamera.service \
     frontend/dist/ docs/index.html \
     "$destination:securitycamera/"
 
