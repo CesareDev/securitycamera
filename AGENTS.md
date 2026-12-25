@@ -1,21 +1,38 @@
 # Development workflow
 
-Start each development task with `using-superpowers`. Read the applicable
-`.agents/skills/<name>/SKILL.md` files. Project rules take precedence over skill
-defaults. Scale the workflow to the task and skip extensive planning for trivial changes.
-
-- Use `brainstorming` for architectural decisions, new features and unclear requirements.
-- Use `writing-plans` for complex implementations, repository structure changes and work spanning multiple components.
-- Use `executing-plans` to implement approved plans.
-- Use `systematic-debugging` to investigate bugs and unexpected behaviour.
-- Use `test-driven-development` for testable application logic and important bug fixes.
-- Use `ui-ux-pro-max` alongside the interface instructions below for frontend work.
-- Use `requesting-code-review` for significant implementations.
-- Use `verification-before-completion` before reporting any task complete.
+Start each development task with [using-superpowers](.agents/skills/using-superpowers/SKILL.md).
+Load the applicable skills from the index below and read their references as needed.
+If the agent does not discover skills automatically, open the linked `SKILL.md`
+files directly. Project rules take precedence over skill defaults. Scale the
+workflow to the task and skip extensive planning for trivial changes.
 
 Respect the existing architecture and design system. Discuss architectural changes
 with the user first. Ask before resolving a conflict that would change an established
 project decision.
+
+## Project skills
+
+| Skill | When to use it |
+| --- | --- |
+| [using-superpowers](.agents/skills/using-superpowers/SKILL.md) | Start a development task and select relevant skills. |
+| [caveman](.agents/skills/caveman/SKILL.md) | Keep agent communication concise and professional. |
+| [brainstorming](.agents/skills/brainstorming/SKILL.md) | Explore architectural decisions, new features or unclear requirements. |
+| [writing-plans](.agents/skills/writing-plans/SKILL.md) | Plan complex changes, repository restructuring or work across components. |
+| [executing-plans](.agents/skills/executing-plans/SKILL.md) | Implement an approved plan in the current session. |
+| [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md) | Investigate bugs, test failures and unexpected behaviour. |
+| [test-driven-development](.agents/skills/test-driven-development/SKILL.md) | Develop testable application logic and fix important bugs. |
+| [clean-code](.agents/skills/clean-code/SKILL.md) | Write, review or refactor code. |
+| [awesome-code-docs](.agents/skills/awesome-code-docs/SKILL.md) | Create or update technical documentation. |
+| [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) | Work on web or mobile UI alongside the interface rules below. |
+| [requesting-code-review](.agents/skills/requesting-code-review/SKILL.md) | Review significant implementations. |
+| [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md) | Evaluate and address review feedback. |
+| [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md) | Validate results before reporting completion. |
+| [dispatching-parallel-agents](.agents/skills/dispatching-parallel-agents/SKILL.md) | Coordinate independent tasks when delegation is authorised. |
+| [subagent-driven-development](.agents/skills/subagent-driven-development/SKILL.md) | Delegate independent steps of an approved plan when authorised. |
+| [using-git-worktrees](.agents/skills/using-git-worktrees/SKILL.md) | Isolate work when the user explicitly approves a worktree. |
+| [finishing-a-development-branch](.agents/skills/finishing-a-development-branch/SKILL.md) | Help the user decide how to integrate completed work. Follow the Git rules below. |
+| [diagnosing-superpowers](.agents/skills/diagnosing-superpowers/SKILL.md) | Investigate a problem with the agent workflow when asked. |
+| [writing-skills](.agents/skills/writing-skills/SKILL.md) | Create, edit or verify a skill. |
 
 ## Code quality
 
