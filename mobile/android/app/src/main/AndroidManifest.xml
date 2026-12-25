@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
     <application
         android:name=".MainApplication"
-        android:label="Security camera"
+        android:label="SecurityCam"
         android:icon="@drawable/security_camera"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"

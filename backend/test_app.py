@@ -29,10 +29,12 @@ class CameraTests(unittest.TestCase):
         upstream.assert_not_called()
         upstream.return_value = httpx.Response(201, content=b"answer",
             headers={"location": "/camera/whep/12345678-1234-1234-1234-123456789abc"})
-        response = self.client.post(path, content=b"offer", headers=headers)
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.content, b"answer")
-        self.assertEqual(response.headers["location"], path + "/12345678-1234-1234-1234-123456789abc")
+        for content_type in ("application/sdp", "application/sdp; charset=utf-8"):
+            with self.subTest(content_type=content_type):
+                response = self.client.post(path, content=b"offer", headers={"content-type": content_type})
+                self.assertEqual(response.status_code, 201)
+                self.assertEqual(response.content, b"answer")
+                self.assertEqual(response.headers["location"], path + "/12345678-1234-1234-1234-123456789abc")
 
     @patch("backend.app.upstream")
     def test_disconnect_already_closed(self, upstream):

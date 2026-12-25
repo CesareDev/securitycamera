@@ -36,7 +36,8 @@ async def status(response: Response):
 async def connect(request: Request):
     # Accept only a bounded SDP offer. Never expose MediaMTX administration
     # or accept a caller-supplied upstream address.
-    if request.headers.get("content-type") != "application/sdp":
+    media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if media_type != "application/sdp":
         raise HTTPException(415)
     offer = bytearray()
     async for chunk in request.stream():
